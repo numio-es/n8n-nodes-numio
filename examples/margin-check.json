@@ -1,0 +1,79 @@
+{
+  "name": "Numio | Check last month's margins",
+  "nodes": [
+    {
+      "id": "07ca77f7-1399-43b1-a897-50a4654589ed",
+      "name": "Run manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 0],
+      "parameters": {}
+    },
+    {
+      "id": "4b3ad203-af62-44b7-a079-9206e7c9a786",
+      "name": "List Numio entities",
+      "type": "@numiosoftware/n8n-nodes-numio.numio",
+      "typeVersion": 1,
+      "position": [240, 0],
+      "parameters": { "operation": "entities" }
+    },
+    {
+      "id": "99793055-731c-4c79-8f0b-13ab9a4810b0",
+      "name": "Keep the first 45 entities",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [480, 0],
+      "parameters": { "maxItems": 45, "keep": "firstItems" }
+    },
+    {
+      "id": "4ea1f733-b7c1-49f7-9e72-99f70c2b98dc",
+      "name": "Read last month's summaries",
+      "type": "@numiosoftware/n8n-nodes-numio.numio",
+      "typeVersion": 1,
+      "position": [720, 0],
+      "parameters": { "operation": "summary", "entityId": "={{ $json.id }}" }
+    },
+    {
+      "id": "aaf6b24e-87c7-4614-a4fa-fc3ce8a53091",
+      "name": "Find margins below 10%",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [960, 0],
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 2 },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "18bece06-9509-4038-baa0-d62f584f741e",
+              "leftValue": "={{ $json.coverage }}",
+              "operator": { "type": "string", "operation": "equals" },
+              "rightValue": "complete"
+            },
+            {
+              "id": "79193cc4-c487-4996-aaf8-f3d830ef7249",
+              "leftValue": "={{ Number.isFinite($json.revenue) && $json.revenue > 0 }}",
+              "operator": { "type": "boolean", "operation": "true", "singleValue": true },
+              "rightValue": ""
+            },
+            {
+              "id": "3438de77-b469-447e-a4ee-e29b020a5d19",
+              "leftValue": "={{ Number.isFinite($json.margin_pct) && $json.margin_pct < 10 }}",
+              "operator": { "type": "boolean", "operation": "true", "singleValue": true },
+              "rightValue": ""
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Run manually": { "main": [[{ "node": "List Numio entities", "type": "main", "index": 0 }]] },
+    "List Numio entities": { "main": [[{ "node": "Keep the first 45 entities", "type": "main", "index": 0 }]] },
+    "Keep the first 45 entities": { "main": [[{ "node": "Read last month's summaries", "type": "main", "index": 0 }]] },
+    "Read last month's summaries": { "main": [[{ "node": "Find margins below 10%", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": { "timezone": "Europe/Madrid", "executionOrder": "v1" }
+}

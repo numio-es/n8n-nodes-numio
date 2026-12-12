@@ -1,0 +1,67 @@
+name: Test and stage the Numio node
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Exact package version to publish
+        required: true
+        type: string
+      first_release:
+        description: Use the temporary stage-only token for a new package (creates a public placeholder)
+        default: false
+        type: boolean
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm install --global npm@11.15.0 --ignore-scripts
+      - run: npm ci --ignore-scripts
+      - run: npm run lint
+      - run: npm test
+      - run: npm pack --dry-run
+  publish:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'realdavid7/n8n-nodes-numio' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+          cache: npm
+      - run: test "$(node -p 'require("./package.json").version')" = "$REQUESTED_VERSION"
+        env:
+          REQUESTED_VERSION: ${{ inputs.version }}
+      - run: npm install --global npm@11.15.0 --ignore-scripts
+      - run: npm ci --ignore-scripts
+      - run: npm run lint
+      - run: npm test
+      - run: npm pack --dry-run
+      - name: Stage first release for approval
+        if: inputs.first_release
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_STAGE_TOKEN }}
+        run: |
+          test -n "$NODE_AUTH_TOKEN"
+          npm stage publish --access public --provenance
+      - name: Stage release using npm trusted publishing
+        if: ${{ !inputs.first_release }}
+        run: npm stage publish --access public --provenance

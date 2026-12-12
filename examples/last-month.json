@@ -1,0 +1,236 @@
+{
+  "name": "Numio | Last month's margin by entity",
+  "nodes": [
+    {
+      "name": "Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "position": [
+        0,
+        0
+      ],
+      "id": "02ce6b29-0411-4bb7-9287-dc6817c3ba10"
+    },
+    {
+      "name": "List Numio entities",
+      "type": "@numiosoftware/n8n-nodes-numio.numio",
+      "typeVersion": 1,
+      "parameters": {
+        "operation": "entities"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "id": "02ce6b29-0411-4bb7-9287-dc6817c3ba11"
+    },
+    {
+      "name": "Check portfolio size",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const entities = $input.all();\nif (entities.length > 900) throw new Error('This pilot supports up to 900 entities per run. Narrow the Numio connection to stay within the hourly request limit.');\nreturn entities;"
+      },
+      "position": [
+        480,
+        0
+      ],
+      "id": "02ce6b29-0411-4bb7-9287-dc6817c3ba15"
+    },
+    {
+      "name": "Batch entities",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "parameters": {
+        "batchSize": 45,
+        "options": {}
+      },
+      "position": [
+        720,
+        0
+      ],
+      "id": "02ce6b29-0411-4bb7-9287-dc6817c3ba16"
+    },
+    {
+      "name": "Wait between batches",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": "={{ $runIndex === 0 ? 1 : 66 }}",
+        "unit": "seconds"
+      },
+      "position": [
+        960,
+        210
+      ],
+      "id": "02ce6b29-0411-4bb7-9287-dc6817c3ba17"
+    },
+    {
+      "name": "Read last month",
+      "type": "@numiosoftware/n8n-nodes-numio.numio",
+      "typeVersion": 1,
+      "parameters": {
+        "operation": "summary",
+        "entityId": "={{ $json.id }}"
+      },
+      "position": [
+        1200,
+        210
+      ],
+      "id": "02ce6b29-0411-4bb7-9287-dc6817c3ba12"
+    },
+    {
+      "name": "Prepare report rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const r = $json;\nconst key = [r.entity_id, r.start, r.end].join('|');\nconst alert = r.coverage === 'complete' && Number.isFinite(r.revenue) && r.revenue > 0 && Number.isFinite(r.margin_pct) && r.margin_pct < 10;\nreturn { json: { ...r, report_key: key, alert_candidate: alert } };"
+      },
+      "position": [
+        960,
+        -120
+      ],
+      "id": "02ce6b29-0411-4bb7-9287-dc6817c3ba13"
+    },
+    {
+      "name": "Update report sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Numio"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "report_key"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "position": [
+        1200,
+        -120
+      ],
+      "id": "02ce6b29-0411-4bb7-9287-dc6817c3ba14"
+    }
+  ],
+  "connections": {
+    "Schedule": {
+      "main": [
+        [
+          {
+            "node": "List Numio entities",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List Numio entities": {
+      "main": [
+        [
+          {
+            "node": "Check portfolio size",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check portfolio size": {
+      "main": [
+        [
+          {
+            "node": "Batch entities",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Batch entities": {
+      "main": [
+        [
+          {
+            "node": "Prepare report rows",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait between batches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait between batches": {
+      "main": [
+        [
+          {
+            "node": "Read last month",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read last month": {
+      "main": [
+        [
+          {
+            "node": "Batch entities",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare report rows": {
+      "main": [
+        [
+          {
+            "node": "Update report sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "timezone": "Europe/Madrid",
+    "executionOrder": "v1"
+  }
+}

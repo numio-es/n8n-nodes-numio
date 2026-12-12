@@ -1,0 +1,20 @@
+{
+  "node": "@numiosoftware/n8n-nodes-numio.numio",
+  "nodeVersion": "1.0",
+  "codexVersion": "1.0",
+  "categories": [
+    "Finance & Accounting"
+  ],
+  "resources": {
+    "credentialDocumentation": [
+      {
+        "url": "https://github.com/realdavid7/n8n-nodes-numio#set-up"
+      }
+    ],
+    "primaryDocumentation": [
+      {
+        "url": "https://github.com/realdavid7/n8n-nodes-numio#readme"
+      }
+    ]
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "name": "@numiosoftware/n8n-nodes-numio",
+  "version": "0.1.0",
+  "description": "Read financial summaries, indicators and profit and loss statements from Numio.",
+  "license": "MIT",
+  "homepage": "https://numio.es/",
+  "keywords": [
+    "n8n-community-node-package"
+  ],
+  "author": {
+    "name": "Numio",
+    "email": "info@numio.es"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/realdavid7/n8n-nodes-numio.git"
+  },
+  "scripts": {
+    "build": "n8n-node build",
+    "postbuild": "node -e \"require('node:fs').copyFileSync('nodes/Numio/Numio.node.json','dist/nodes/Numio/Numio.node.json')\"",
+    "dev": "n8n-node dev",
+    "lint": "n8n-node lint",
+    "test": "npm run build && node --test test/*.test.cjs"
+  },
+  "files": [
+    "dist"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "strict": true,
+    "credentials": [
+      "dist/credentials/NumioApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/Numio/Numio.node.js"
+    ]
+  },
+  "devDependencies": {
+    "@n8n/node-cli": "1.5.5",
+    "typescript": "5.9.3",
+    "n8n-workflow": "3.5.3"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  }
+}
