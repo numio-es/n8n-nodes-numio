@@ -3,7 +3,7 @@ import type { IAuthenticateGeneric, ICredentialTestRequest, ICredentialType, INo
 export class NumioApi implements ICredentialType {
 	name = 'numioApi';
 	displayName = 'Numio API';
-	documentationUrl = 'https://github.com/realdavid7/n8n-nodes-numio#set-up';
+	documentationUrl = 'https://github.com/numio-es/n8n-nodes-numio#set-up';
 	icon = 'file:../nodes/Numio/numio.svg' as const;
 	properties: INodeProperties[] = [
 		{

@@ -8,12 +8,12 @@
   "resources": {
     "credentialDocumentation": [
       {
-        "url": "https://github.com/realdavid7/n8n-nodes-numio#set-up"
+        "url": "https://github.com/numio-es/n8n-nodes-numio#set-up"
       }
     ],
     "primaryDocumentation": [
       {
-        "url": "https://github.com/realdavid7/n8n-nodes-numio#readme"
+        "url": "https://github.com/numio-es/n8n-nodes-numio#readme"
       }
     ]
   }

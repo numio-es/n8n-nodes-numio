@@ -32,13 +32,13 @@ Use periods of up to 366 days. The default month follows Europe/Madrid time. Eac
 
 ## Check margins without a spreadsheet
 
-Import [margin-check.json](https://github.com/realdavid7/n8n-nodes-numio/blob/main/examples/margin-check.json) into an instance with the Numio node installed. Assign the same Numio API credential to both Numio nodes and select **Execute workflow**. The workflow reads the first 45 authorized entities and checks the previous calendar month. It stops at a filter, without sending messages or writing to a spreadsheet.
+Import [margin-check.json](https://github.com/numio-es/n8n-nodes-numio/blob/main/examples/margin-check.json) into an instance with the Numio node installed. Assign the same Numio API credential to both Numio nodes and select **Execute workflow**. The workflow reads the first 45 authorized entities and checks the previous calendar month. It stops at a filter, without sending messages or writing to a spreadsheet.
 
 The last step shows reports with complete coverage, positive revenue and a numeric margin below 10%. For example, with margins of 8% and 25%, only the 8% report appears. Inspect **Read last month's summaries** to see all reports before filtering. For more than 45 entities, use the batched workflow below.
 
 ## Update a spreadsheet in batches
 
-Import [last-month.json](https://github.com/realdavid7/n8n-nodes-numio/blob/main/examples/last-month.json) with the node installed. Assign a Numio credential to both Numio nodes. Attach a test spreadsheet with a tab named Numio and the following headers.
+Import [last-month.json](https://github.com/numio-es/n8n-nodes-numio/blob/main/examples/last-month.json) with the node installed. Assign a Numio credential to both Numio nodes. Attach a test spreadsheet with a tab named Numio and the following headers.
 
 ```text
 report_key,entity_id,start,end,currency,coverage,revenue,expenses,profit,margin_pct,alert_candidate

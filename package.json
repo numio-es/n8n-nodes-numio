@@ -13,7 +13,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/realdavid7/n8n-nodes-numio.git"
+    "url": "git+https://github.com/numio-es/n8n-nodes-numio.git"
   },
   "scripts": {
     "build": "n8n-node build",
